@@ -159,5 +159,24 @@ document.addEventListener('DOMContentLoaded', () => {
   if (typeof enableTableCopy === 'function') enableTableCopy('#previewTable');
 });
 </script>
+
+<script>
+/* patch: sync document.title from I18N pageTitle */
+(function(){
+  var orig = window.applyI18n;
+  function syncTitle(){
+    try{
+      var lang = window.__toolsLang || 'vi';
+      var t = (window.I18N && window.I18N[lang] && window.I18N[lang].pageTitle);
+      if(!t){ var el=document.querySelector('[data-i18n="pageTitle"]'); if(el) t=el.textContent; }
+      if(t) document.title = t.replace(/^[^\w\u00C0-\u024F\u1E00-\u1EFF]+/,'').trim();
+    }catch(e){}
+  }
+  if(typeof orig === 'function'){
+    window.applyI18n = function(){ orig.apply(this,arguments); syncTitle(); };
+  }
+  window.addEventListener('load', syncTitle);
+})();
+</script>
 </body>
 </html>
